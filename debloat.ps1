@@ -4,8 +4,7 @@
 ===========================================================================
  Aplicador de Políticas - Windows 10 / Windows 11
  --------------------------------------------------------------------------
- - Menu para seleção da versão do Windows
- - Detecção da versão instalada
+ - Detecção automática da versão do Windows
  - Backup das chaves de política antes das alterações
  - Gravação das políticas na Política de Grupo Local (Registry.pol), como o gpedit.msc
  - Verificação individual após cada alteração
@@ -160,96 +159,43 @@ Write-Host "  Produto : $ActualCaption"
 Write-Host "  Versão  : $ActualVersion"
 Write-Host "  Build   : $ActualBuild"
 Write-Host ""
-
 # -------------------------------------------------------------------------
-# MENU
+# SELEÇÃO AUTOMÁTICA DA VERSÃO
 # -------------------------------------------------------------------------
 
-Write-Host "Selecione a versão que será utilizada como referência:" -ForegroundColor White
-Write-Host ""
-Write-Host "  [1] Windows 10 - 21H2 / 22H2"
-Write-Host "  [2] Windows 11 - 21H2"
-Write-Host "  [3] Windows 11 - 22H2"
-Write-Host "  [4] Windows 11 - 23H2"
-Write-Host "  [5] Windows 11 - 24H2"
-Write-Host "  [6] Windows 11 - 25H2"
-Write-Host "  [7] Detectar automaticamente"
-Write-Host ""
-
-$choice = Read-Host "Escolha"
-
-switch ($choice) {
-
-    "1" {
-        $TargetWindows = "Windows 10"
-        $TargetBuildMin = 19044
-    }
-
-    "2" {
-        $TargetWindows = "Windows 11 21H2"
-        $TargetBuildMin = 22000
-    }
-
-    "3" {
-        $TargetWindows = "Windows 11 22H2"
-        $TargetBuildMin = 22621
-    }
-
-    "4" {
-        $TargetWindows = "Windows 11 23H2"
-        $TargetBuildMin = 22631
-    }
-
-    "5" {
-        $TargetWindows = "Windows 11 24H2"
-        $TargetBuildMin = 26100
-    }
-
-    "6" {
-        $TargetWindows = "Windows 11 25H2"
-        # Build base esperada para 25H2.
-        # O script não depende exclusivamente deste número.
-        $TargetBuildMin = 26200
-    }
-
-    "7" {
-        if ($ActualBuild -ge 26200) {
-            $TargetWindows = "Windows 11 25H2"
-            $TargetBuildMin = 26200
-        }
-        elseif ($ActualBuild -ge 26100) {
-            $TargetWindows = "Windows 11 24H2"
-            $TargetBuildMin = 26100
-        }
-        elseif ($ActualBuild -ge 22631) {
-            $TargetWindows = "Windows 11 23H2"
-            $TargetBuildMin = 22631
-        }
-        elseif ($ActualBuild -ge 22621) {
-            $TargetWindows = "Windows 11 22H2"
-            $TargetBuildMin = 22621
-        }
-        elseif ($ActualBuild -ge 22000) {
-            $TargetWindows = "Windows 11 21H2"
-            $TargetBuildMin = 22000
-        }
-        else {
-            $TargetWindows = "Windows 10"
-            $TargetBuildMin = 19044
-        }
-    }
-
-    default {
-        Write-Host "Opção inválida." -ForegroundColor Red
-        Read-Host "Pressione ENTER para sair"
-        exit 1
-    }
+if ($ActualBuild -ge 28000) {
+    # 26H1 usa a plataforma 28000; não deve ser confundido com 26H2.
+    $TargetWindows = "Windows 11 26H1"
+    $TargetBuildMin = 28000
 }
-
-Write-Host ""
-Write-Status INFO "Perfil selecionado: $TargetWindows"
-Write-Host ""
-
+elseif ($ActualBuild -ge 26300) {
+    $TargetWindows = "Windows 11 26H2"
+    $TargetBuildMin = 26300
+}
+elseif ($ActualBuild -ge 26200) {
+    $TargetWindows = "Windows 11 25H2"
+    $TargetBuildMin = 26200
+}
+elseif ($ActualBuild -ge 26100) {
+    $TargetWindows = "Windows 11 24H2"
+    $TargetBuildMin = 26100
+}
+elseif ($ActualBuild -ge 22631) {
+    $TargetWindows = "Windows 11 23H2"
+    $TargetBuildMin = 22631
+}
+elseif ($ActualBuild -ge 22621) {
+    $TargetWindows = "Windows 11 22H2"
+    $TargetBuildMin = 22621
+}
+elseif ($ActualBuild -ge 22000) {
+    $TargetWindows = "Windows 11 21H2"
+    $TargetBuildMin = 22000
+}
+else {
+    $TargetWindows = "Windows 10"
+    $TargetBuildMin = 19044
+}
 if ($ActualBuild -lt $TargetBuildMin) {
     Write-Status WARN "A build instalada ($ActualBuild) é inferior à build de referência ($TargetBuildMin)."
     Write-Status WARN "Algumas políticas poderão ser ignoradas."
@@ -749,6 +695,10 @@ function Read-PolFile {
 
     return ,$list
 }
+
+Write-Host ""
+Write-Status INFO "Perfil detectado: $TargetWindows"
+Write-Host ""
 
 function Write-PolFile {
     param([string]$Path, $Records)

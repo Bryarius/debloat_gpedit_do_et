@@ -196,6 +196,11 @@ else {
     $TargetWindows = "Windows 10"
     $TargetBuildMin = 19044
 }
+
+Write-Host ""
+Write-Status INFO "Perfil detectado: $TargetWindows"
+Write-Host ""
+
 if ($ActualBuild -lt $TargetBuildMin) {
     Write-Status WARN "A build instalada ($ActualBuild) é inferior à build de referência ($TargetBuildMin)."
     Write-Status WARN "Algumas políticas poderão ser ignoradas."
@@ -695,10 +700,6 @@ function Read-PolFile {
 
     return ,$list
 }
-
-Write-Host ""
-Write-Status INFO "Perfil detectado: $TargetWindows"
-Write-Host ""
 
 function Write-PolFile {
     param([string]$Path, $Records)
